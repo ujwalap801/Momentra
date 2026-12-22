@@ -6,3 +6,4 @@ dist/
 !.env.example
 /apps/api/src/generated/prisma/
 retrieval-eval-report.json
+/interview-notes/
