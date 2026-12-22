@@ -6,8 +6,15 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['**/*.test.cjs', '**/*.integration.cjs'],
-    languageOptions: { globals: { require: 'readonly', fetch: 'readonly' } },
+    files: ['**/*.test.cjs', '**/*.integration.cjs', 'apps/api/eval/*.cjs'],
+    languageOptions: {
+      globals: {
+        require: 'readonly',
+        fetch: 'readonly',
+        process: 'readonly',
+        module: 'readonly',
+      },
+    },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 );

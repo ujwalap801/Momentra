@@ -3,7 +3,11 @@ const test = require('node:test');
 const { readApiConfig } = require('../dist');
 
 test('uses defaults for missing or empty values', () => {
-  const defaults = { nodeEnv: 'development', port: 3000 };
+  const defaults = {
+    nodeEnv: 'development',
+    port: 3000,
+    webOrigin: 'http://localhost:5173',
+  };
   assert.deepEqual(readApiConfig({}), defaults);
   assert.deepEqual(readApiConfig({ NODE_ENV: '', PORT: '' }), defaults);
 });
@@ -12,10 +16,12 @@ test('accepts supported environments and port boundaries', () => {
   assert.deepEqual(readApiConfig({ NODE_ENV: 'test', PORT: '1' }), {
     nodeEnv: 'test',
     port: 1,
+    webOrigin: 'http://localhost:5173',
   });
   assert.deepEqual(readApiConfig({ NODE_ENV: 'production', PORT: '65535' }), {
     nodeEnv: 'production',
     port: 65535,
+    webOrigin: 'http://localhost:5173',
   });
 });
 

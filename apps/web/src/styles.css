@@ -19,3 +19,11 @@
 body {
   @apply bg-background font-sans text-foreground;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}

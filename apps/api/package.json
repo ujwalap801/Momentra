@@ -1,5 +1,5 @@
 {
-  "name": "@memoryclutch/api",
+  "name": "@momentra/api",
   "version": "0.0.0",
   "private": true,
   "type": "commonjs",
@@ -7,22 +7,32 @@
     "build": "pnpm db:generate && tsc -b",
     "typecheck": "pnpm db:generate && tsc -b ../../packages/config ../../packages/contracts && tsc --noEmit",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "start:worker": "node --env-file-if-exists=../../.env dist/worker/main.js",
     "test": "node --test test/*.test.cjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "test:db": "pnpm build && node --env-file-if-exists=../../.env --test test/*.integration.cjs"
+    "test:db": "pnpm build && node --env-file-if-exists=../../.env --test test/*.integration.cjs",
+    "eval:retrieval": "pnpm build && node --env-file-if-exists=../../.env eval/retrieval.cjs --live",
+    "eval:fixtures": "pnpm build && node eval/retrieval.cjs"
   },
   "dependencies": {
-    "@memoryclutch/config": "workspace:*",
-    "@memoryclutch/contracts": "workspace:*",
+    "@ai-sdk/google": "^4.0.139",
+    "@momentra/config": "workspace:*",
+    "@momentra/contracts": "workspace:*",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-express": "12.6.3",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "ai": "^7.1.5",
+    "bullmq": "6.7.14",
+    "ioredis": "6.1.1",
+    "jose": "6.3.1",
+    "pdfjs-dist": "6.5.438",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "zod": "4.2.1"
   },
   "devDependencies": {
     "@types/pg": "8.23.1",

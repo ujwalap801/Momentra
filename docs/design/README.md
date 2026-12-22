@@ -1,11 +1,11 @@
-# MemoryClutch design handoff
+# Momentra design handoff
 
-This directory is the versioned visual handoff for MemoryClutch. It supplements the product and frontend architecture documents; it does not change the confirmed technology stack or application architecture.
+This directory is the versioned visual handoff for Momentra. It supplements the product and frontend architecture documents; it does not change the confirmed technology stack or application architecture.
 
 ## Source and ownership
 
 - Stitch project: `projects/14455803897966047579`
-- Design system: `MemoryClutch Core`
+- Design system: `Momentra Core`
 - Design-system asset: `assets/4322966092742371573`
 - Visibility: private
 
@@ -19,7 +19,7 @@ Treat the design system as the single visual source of truth. Keep the palette, 
 
 ## Scope
 
-The design system defines the reusable shell and interaction patterns for the Phase 1 routes documented in `docs/09_FRONTEND_ARCHITECTURE.md`: Login, Dashboard, Memories, Journal, Ask, People, Reminders, Calendar and Settings. It also defines the capture, proposal-confirmation, loading, empty, error and success states these routes need.
+The design system defines the public landing page and the reusable shell and interaction patterns for the Phase 1 routes documented in `docs/09_FRONTEND_ARCHITECTURE.md`: Login, Dashboard, Memories, Journal, Ask, People, Reminders, Calendar and Settings. It also defines the capture, proposal-confirmation, loading, empty, error and success states these routes need.
 
 ## Export status
 
