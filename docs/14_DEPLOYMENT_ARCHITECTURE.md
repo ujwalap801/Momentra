@@ -10,3 +10,5 @@ Free AI budget is confirmed; infrastructure budget and backend provider are not.
 
 ## Operations
 CI lint/test/build, apply migrations in controlled deployment step, deploy API and worker compatible versions. Configure health checks, backups, restore tests, queue alerts, redacted logs and quota monitoring. Do not expose Qdrant/Redis publicly. Roll back app versions and use forward-compatible migrations.
+
+The initial staging package is in [deployment/README.md](deployment/README.md). It supplies a containerized persistent backend and a Vercel web routing configuration, while the backend host and HTTPS proxy choice remain open.

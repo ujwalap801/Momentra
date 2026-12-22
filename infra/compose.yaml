@@ -1,11 +1,11 @@
-name: memoryclutch
+name: momentra
 
 services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: memoryclutch
-      POSTGRES_USER: memoryclutch
+      POSTGRES_DB: momentra
+      POSTGRES_USER: momentra
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for local PostgreSQL}
     ports:
       - '127.0.0.1:5432:5432'

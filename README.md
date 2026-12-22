@@ -2,7 +2,7 @@
 
 Capture anything. Remember everything. Act at the right time.
 
-Documentation-only baseline; implementation has not started.
+The React frontend, NestJS API, worker, and local infrastructure are implemented. Deployment still requires production configuration and staging validation.
 
 ## Documentation
 - [Project Summary](docs/01_PROJECT_SUMMARY.md)
@@ -22,5 +22,7 @@ Documentation-only baseline; implementation has not started.
 - [Implementation Roadmap](docs/15_IMPLEMENTATION_ROADMAP.md)
 - [Environment Variables](docs/16_ENVIRONMENT_VARIABLES.md)
 - [Design Handoff](docs/design/README.md)
+- [Local Setup](docs/local-setup/README.md)
+- [Deployment Runbook](docs/deployment/README.md)
 
 See [AGENTS.md](AGENTS.md) for development workflow.

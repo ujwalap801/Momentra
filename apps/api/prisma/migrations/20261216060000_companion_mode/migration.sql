@@ -1,0 +1,2 @@
+CREATE TYPE "MessageMode" AS ENUM ('ANSWER', 'SUPPORT');
+ALTER TABLE "messages" ADD COLUMN "mode" "MessageMode" NOT NULL DEFAULT 'ANSWER';

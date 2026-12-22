@@ -3,7 +3,7 @@
 Status: architecture baseline; confirmed decisions in 03_TECH_STACK.md; other details are proposed until validated.
 
 ## Confirmed decisions
-PostgreSQL (source of truth), Qdrant (derived search index), NestJS + TypeScript, custom RAG with Vercel AI SDK, provider-independent AI, free AI tiers only, new monorepo, Vercel frontend + cloud backend, Phase 1 scope in product requirements.
+PostgreSQL (source of truth), Qdrant (derived search index), NestJS + TypeScript, Node.js 22, custom RAG with Vercel AI SDK, provider-independent AI, free AI tiers only, new monorepo, Vercel frontend + cloud backend, Phase 1 scope in product requirements.
 
 ## Proposed defaults
 React/Vite/TypeScript, Tailwind/shadcn, Prisma, Redis/BullMQ, Cloudinary private media, Google OAuth/JWT HttpOnly cookies, REST/SSE, Zod for AI output, Swagger, Brevo (optional email), pnpm workspaces, Pino, Jest/Supertest, Vitest/Playwright, Docker Compose, GitHub Actions.

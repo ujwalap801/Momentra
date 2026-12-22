@@ -5,7 +5,7 @@ Status: architecture baseline; confirmed decisions in 03_TECH_STACK.md; other de
 ## Vision
 Capture anything. Remember everything. Act at the right time.
 
-MemoryClutch is a private personal memory assistant that turns text and voice journals into searchable memories, structured personal facts and user-approved actions. It addresses fragmented notes, forgotten commitments and the difficulty of recalling experiences without exact keywords.
+Momentra is a private personal memory assistant that turns text and voice journals into searchable memories, structured personal facts and user-approved actions. It addresses fragmented notes, forgotten commitments and the difficulty of recalling experiences without exact keywords.
 
 ## Target users
 Individuals documenting life, learning, career milestones and family information. This is also an interview portfolio project demonstrating end-to-end AI engineering.

@@ -1,8 +1,8 @@
 generator client {
-  provider               = "prisma-client"
-  output                 = "../src/generated/prisma"
-  moduleFormat           = "cjs"
-  importFileExtension    = ""
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
 }
 
 datasource db {
@@ -10,15 +10,341 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  email        String        @unique
-  timezone     String        @default("UTC")
-  displayName  String?       @map("display_name")
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  authAccounts AuthAccount[]
+  id                  String               @id @default(uuid()) @db.Uuid
+  email               String               @unique
+  timezone            String               @default("UTC")
+  displayName         String?              @map("display_name")
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  authAccounts        AuthAccount[]
+  authSessions        AuthSession[]
+  memories            Memory[]
+  journalEntries      JournalEntry[]
+  summaries           MemorySummary[]
+  attachments         Attachment[]
+  people              Person[]
+  personRelationships PersonRelationship[]
+  importantDates      ImportantDate[]
+  outboxEvents        OutboxEvent[]
+  conversations       Conversation[]
+  messages            Message[]
+  reminders           Reminder[]
+  actionProposals     ActionProposal[]
+  calendarEvents      CalendarEvent[]
+  integrationAccounts IntegrationAccount[]
 
   @@map("users")
+}
+
+model Person {
+  id                    String               @id @default(uuid()) @db.Uuid
+  userId                String               @map("user_id") @db.Uuid
+  requestId             String               @map("request_id") @db.Uuid
+  name                  String
+  notes                 String               @default("")
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                  User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outgoingRelationships PersonRelationship[] @relation("RelationshipFrom")
+  incomingRelationships PersonRelationship[] @relation("RelationshipTo")
+  importantDates        ImportantDate[]
+
+  @@unique([id, userId])
+  @@unique([userId, requestId])
+  @@index([userId, name])
+  @@map("people")
+}
+
+enum RelationshipType {
+  PARENT
+  CHILD
+  PARTNER
+  SIBLING
+  FRIEND
+  OTHER
+}
+
+model PersonRelationship {
+  id           String           @id @default(uuid()) @db.Uuid
+  userId       String           @map("user_id") @db.Uuid
+  fromPersonId String           @map("from_person_id") @db.Uuid
+  toPersonId   String           @map("to_person_id") @db.Uuid
+  type         RelationshipType
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromPerson   Person           @relation("RelationshipFrom", fields: [fromPersonId, userId], references: [id, userId], onDelete: Cascade)
+  toPerson     Person           @relation("RelationshipTo", fields: [toPersonId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, fromPersonId, toPersonId, type])
+  @@index([userId, toPersonId])
+  @@map("person_relationships")
+}
+
+enum ImportantDateKind {
+  BIRTHDAY
+  ANNIVERSARY
+}
+
+model ImportantDate {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  personId  String            @map("person_id") @db.Uuid
+  kind      ImportantDateKind
+  month     Int
+  day       Int
+  year      Int?
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  person    Person            @relation(fields: [personId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, personId, kind, month, day])
+  @@index([userId, month, day])
+  @@map("important_dates")
+}
+
+enum MemoryKind {
+  TEXT
+  VOICE
+  DOCUMENT
+}
+
+enum IndexStatus {
+  PENDING
+  INDEXED
+  FAILED
+  DELETED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum SummaryPeriod {
+  WEEK
+  MONTH
+}
+
+enum SummaryStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+model MemorySummary {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  period         SummaryPeriod
+  periodStart    DateTime      @map("period_start") @db.Date
+  periodEnd      DateTime      @map("period_end") @db.Date
+  content        String        @default("")
+  sourceVersions Json          @default("[]") @map("source_versions")
+  status         SummaryStatus @default(PENDING)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period, periodStart])
+  @@index([userId, createdAt])
+  @@map("memory_summaries")
+}
+
+model Memory {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  kind         MemoryKind    @default(TEXT)
+  content      String
+  occurredAt   DateTime?     @map("occurred_at") @db.Timestamptz(3)
+  localDate    DateTime?     @map("local_date") @db.Date
+  version      Int           @default(1)
+  indexStatus  IndexStatus   @default(PENDING) @map("index_status")
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journalEntry JournalEntry?
+  attachment   Attachment?
+  reminders    Reminder[]
+
+  @@unique([id, userId])
+  @@index([userId, occurredAt])
+  @@map("memories")
+}
+
+enum ReminderRecurrence {
+  NONE
+  DAILY
+  WEEKLY
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  DUE
+  COMPLETED
+  CANCELLED
+}
+
+model Reminder {
+  id         String             @id @default(uuid()) @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  requestId  String             @map("request_id") @db.Uuid
+  memoryId   String?            @map("memory_id") @db.Uuid
+  title      String
+  dueAt      DateTime           @map("due_at") @db.Timestamptz(3)
+  timezone   String
+  recurrence ReminderRecurrence @default(NONE)
+  status     ReminderStatus     @default(SCHEDULED)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memory     Memory?            @relation(fields: [memoryId, userId], references: [id, userId], onDelete: Cascade)
+  events     CalendarEvent[]
+
+  @@unique([id, userId])
+  @@unique([userId, requestId])
+  @@index([userId, status, dueAt])
+  @@map("reminders")
+}
+
+enum ActionType {
+  CALENDAR_EVENT
+}
+
+enum ActionStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+}
+
+model ActionProposal {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  requestId String       @map("request_id") @db.Uuid
+  type      ActionType
+  payload   Json
+  status    ActionStatus @default(PENDING)
+  expiresAt DateTime     @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     CalendarEvent?
+
+  @@unique([userId, requestId])
+  @@index([userId, status, expiresAt])
+  @@map("action_proposals")
+}
+
+enum CalendarEventStatus {
+  PENDING
+  SYNCED
+  FAILED
+}
+
+model CalendarEvent {
+  id         String              @id @default(uuid()) @db.Uuid
+  userId     String              @map("user_id") @db.Uuid
+  proposalId String              @unique @map("proposal_id") @db.Uuid
+  reminderId String?             @map("reminder_id") @db.Uuid
+  externalId String              @unique @map("external_id")
+  operationId String             @unique @map("operation_id") @db.Uuid
+  status     CalendarEventStatus @default(PENDING)
+  error      String?
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proposal   ActionProposal      @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  reminder   Reminder?           @relation(fields: [reminderId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("calendar_events")
+}
+
+model IntegrationAccount {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  provider        String
+  encryptedTokens String   @map("encrypted_tokens")
+  scopes          String
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@map("integration_accounts")
+}
+
+enum AttachmentStatus {
+  PENDING
+  READY
+  FAILED
+  DELETED
+}
+
+model Attachment {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  memoryId  String           @unique @map("memory_id") @db.Uuid
+  requestId String           @map("request_id") @db.Uuid
+  assetId   String           @unique @map("asset_id")
+  publicId  String           @unique @map("public_id")
+  mime      String
+  filename  String?
+  sha256    String?
+  status    AttachmentStatus @default(PENDING)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memory    Memory           @relation(fields: [memoryId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([memoryId, userId])
+  @@unique([userId, requestId])
+  @@map("attachments")
+}
+
+model JournalEntry {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  memoryId    String   @unique @map("memory_id") @db.Uuid
+  journalDate DateTime @map("journal_date") @db.Date
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memory      Memory   @relation(fields: [memoryId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, journalDate])
+  @@unique([memoryId, userId])
+  @@map("journal_entries")
+}
+
+model OutboxEvent {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  type      String
+  payload   Json
+  status    OutboxStatus @default(PENDING)
+  attempts  Int          @default(0)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("outbox_events")
+}
+
+model AuthSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
 }
 
 model AuthAccount {
@@ -33,4 +359,48 @@ model AuthAccount {
   @@unique([provider, providerSubject])
   @@index([userId])
   @@map("auth_accounts")
+}
+
+model Conversation {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  title     String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@unique([id, userId])
+  @@index([userId, createdAt])
+  @@map("conversations")
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum MessageMode {
+  ANSWER
+  SUPPORT
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  role           MessageRole
+  mode           MessageMode  @default(ANSWER)
+  content        String
+  sourceRefs     Json         @default("[]") @map("source_refs")
+  requestId      String?      @map("request_id") @db.Uuid
+  replyToId      String?      @map("reply_to_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([conversationId, requestId])
+  @@unique([replyToId])
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }

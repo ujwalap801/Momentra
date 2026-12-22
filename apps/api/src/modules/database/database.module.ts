@@ -4,6 +4,6 @@ import { IdentityRepository } from './identity.repository';
 
 @Module({
   providers: [DatabaseService, IdentityRepository],
-  exports: [IdentityRepository],
+  exports: [DatabaseService, IdentityRepository],
 })
 export class DatabaseModule {}

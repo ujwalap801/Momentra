@@ -1,8 +1,8 @@
-# MemoryClutch Core
+# Momentra Core
 
 ## Brand
 
-MemoryClutch is a premium, calm AI-powered personal memory and productivity companion.
+Momentra is a premium, calm AI-powered personal memory and productivity companion.
 
 > Capture anything. Remember everything. Act at the right time.
 
@@ -39,7 +39,7 @@ Use the primary colour selectively for primary actions and active states. Semant
 
 ## Application shell
 
-Desktop uses a collapsible left sidebar: 264px expanded and 72px compact. It contains the MemoryClutch wordmark, Dashboard, Memories, Journal, Ask MemoryClutch, People, Reminders, Calendar, a prominent Capture memory action, and Settings at the bottom.
+Desktop uses a collapsible left sidebar: 264px expanded and 72px compact. It contains the Momentra wordmark, Dashboard, Memories, Journal, Ask Momentra, People, Reminders, Calendar, a prominent Capture memory action, and Settings at the bottom.
 
 The active navigation item uses the primary-light background with primary icon and text plus a restrained left indicator. The top bar contains global search, Capture memory, notifications and the profile menu.
 
@@ -80,4 +80,4 @@ Companion language is supportive and evidence-grounded, never clinical or diagno
 
 ## Consistency rule
 
-All future MemoryClutch screens must reuse this palette, typography, navigation, density, elevation and component patterns. Do not independently redesign them without explicit approval.
+All future Momentra screens must reuse this palette, typography, navigation, density, elevation and component patterns. Do not independently redesign them without explicit approval.

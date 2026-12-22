@@ -1,18 +1,18 @@
 {
-  "name": "memoryclutch",
+  "name": "momentra",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": "24.x"
+    "node": "22.x"
   },
   "scripts": {
-    "dev:web": "pnpm --filter @memoryclutch/web dev",
-    "dev:api": "pnpm --filter @memoryclutch/api... build && pnpm --filter @memoryclutch/api start",
+    "dev:web": "pnpm --filter @momentra/web dev",
+    "dev:api": "pnpm --filter @momentra/api... build && pnpm --filter @momentra/api start",
     "lint": "eslint .",
     "format:check": "prettier --check \"{*.json,*.mjs,*.yaml,apps/**/*,packages/**/*,infra/**/*}\"",
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm -r build",
-    "test": "pnpm --filter @memoryclutch/api... build && pnpm -r test",
+    "test": "pnpm --filter @momentra/api... build && pnpm -r test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm -r test"
   },
   "devDependencies": {

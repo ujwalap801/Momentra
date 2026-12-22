@@ -3,6 +3,7 @@ packages:
   - packages/*
 allowBuilds:
   '@prisma/engines': false
+  msgpackr-extract: true
   prisma: false
 minimumReleaseAgeExclude:
   - prettier@3.10.3
